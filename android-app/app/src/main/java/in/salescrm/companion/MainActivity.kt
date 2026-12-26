@@ -1,5 +1,6 @@
 package in.salescrm.companion
 
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -54,6 +55,7 @@ private data class Lead(
 
 @Composable
 private fun SalesCrmApp() {
+    val context = LocalContext.current
     var role by remember { mutableStateOf<String?>(null) }
     var tab by remember { mutableStateOf("Overview") }
     var leads by remember {
@@ -98,13 +100,13 @@ private fun SalesCrmApp() {
                 selectedLead != null -> LeadDetails(
                     lead = selectedLead!!,
                     onBack = { selectedLead = null },
-                    onCall = { callNumber(selectedLead!!.phone) },
-                    onWhatsApp = { openWhatsApp(selectedLead!!.phone) }
+                    onCall = { launchDial(context, selectedLead!!.phone) },
+                    onWhatsApp = { launchWhatsApp(context, selectedLead!!.phone) }
                 )
                 tab == "Leads" -> LeadsScreen(
                     leads = leads,
                     onSelect = { selectedLead = it },
-                    onCall = { callNumber(it.phone) }
+                    onCall = { launchDial(context, it.phone) }
                 )
                 tab == "Follow-ups" -> FollowUpsScreen(followUps)
                 else -> SalesmanOverview(
@@ -352,19 +354,11 @@ private fun EmptyState(title: String, description: String) {
     }
 }
 
-@Composable
-private fun callNumber(number: String) {
-    val context = LocalContext.current
-    LaunchedEffect(number) {
-        context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$number")))
-    }
+private fun launchDial(context: Context, number: String) {
+    context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$number")))
 }
 
-@Composable
-private fun openWhatsApp(number: String) {
-    val context = LocalContext.current
-    LaunchedEffect(number) {
-        val clean = number.filter { it.isDigit() }
-        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/91$clean")))
-    }
+private fun launchWhatsApp(context: Context, number: String) {
+    val clean = number.filter { it.isDigit() }
+    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/91$clean")))
 }
